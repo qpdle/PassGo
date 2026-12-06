@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { allPages, type Page } from "./api";
+import { allPages, api, type Page } from "./api";
 import { useApi, LoadState, Pager } from "./ui";
 import {
   dateText,
@@ -10,6 +10,7 @@ import {
   type EventRoom,
   type Program,
 } from "./types";
+import { RegistrationPanel } from "./tickets";
 import { useAuth } from "./auth";
 
 export function EventList({ own = false }: { own?: boolean }) {
@@ -81,7 +82,11 @@ export function EventList({ own = false }: { own?: boolean }) {
 export function EventPage() {
   const { id } = useParams();
   const auth = useAuth();
-  const event = useApi<EventData>(`/events/${id}/`);
+  const event = useQuery({
+    queryKey: ["api", `/events/${id}/`],
+    queryFn: () => api<EventData>(`/events/${id}/`),
+    refetchInterval: 15000,
+  });
   const rooms = useQuery({
     queryKey: ["api", "public-rooms", id],
     queryFn: () => allPages<EventRoom>(`/events/${id}/rooms/`),
@@ -113,6 +118,7 @@ export function EventPage() {
                 Редактировать мероприятие
               </Link>
             )}
+            <RegistrationPanel event={data} />
             <h2>Где проходит</h2>
             <LoadState query={rooms}>
               {rooms.data?.length === 0 && <p>Помещения пока не выбраны.</p>}

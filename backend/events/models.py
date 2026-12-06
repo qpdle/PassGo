@@ -201,3 +201,90 @@ class EventStaff(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["event", "user"], name="event_staff_unique")
         ]
+
+
+class Registration(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Участвует"
+        CANCELLED = "cancelled", "Участие отменено"
+
+    event = models.ForeignKey(
+        Event, on_delete=models.PROTECT, related_name="registrations"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="registrations"
+    )
+    status = models.CharField(
+        max_length=16, choices=Status.choices, default=Status.ACTIVE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    activated_at = models.DateTimeField()
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "регистрация"
+        verbose_name_plural = "регистрации"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "user"], name="registration_event_user_unique"
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=["active", "cancelled"]),
+                name="registration_valid_status",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="active", cancelled_at__isnull=True)
+                | Q(status="cancelled", cancelled_at__isnull=False),
+                name="registration_cancel_time",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["event", "status"], name="registration_event_status_idx"
+            ),
+            models.Index(
+                fields=["user", "created_at"], name="registration_user_created_idx"
+            ),
+        ]
+
+
+class Ticket(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Действует"
+        REVOKED = "revoked", "Отозван"
+
+    registration = models.ForeignKey(
+        Registration, on_delete=models.PROTECT, related_name="tickets"
+    )
+    status = models.CharField(
+        max_length=16, choices=Status.choices, default=Status.ACTIVE
+    )
+    token_digest = models.CharField(max_length=64, unique=True)
+    token_ciphertext = models.TextField(null=True)
+    token_key_version = models.CharField(max_length=32)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "билет"
+        verbose_name_plural = "билеты"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status__in=["active", "revoked"]),
+                name="ticket_valid_status",
+            ),
+            models.UniqueConstraint(
+                fields=["registration"],
+                condition=Q(status="active"),
+                name="ticket_one_active_registration",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    status="active",
+                    revoked_at__isnull=True,
+                    token_ciphertext__isnull=False,
+                )
+                | Q(status="revoked", revoked_at__isnull=False),
+                name="ticket_state_fields",
+            ),
+        ]

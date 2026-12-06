@@ -24,3 +24,23 @@ urlpatterns = [
     path("events/<int:event_id>/staff/", api.StaffList.as_view()),
     path("events/<int:event_id>/staff/<int:staff_id>/", api.StaffDetail.as_view()),
 ]
+
+
+from . import registration_api
+
+urlpatterns += [
+    path(
+        "events/<int:event_id>/registrations/",
+        registration_api.EventRegistrations.as_view(),
+    ),
+    path(
+        "events/<int:event_id>/my-registration/",
+        registration_api.MyEventRegistration.as_view(),
+    ),
+    path("me/registrations/", registration_api.MyRegistrations.as_view()),
+    path(
+        "registrations/<int:registration_id>/cancel/",
+        registration_api.RegistrationCancel.as_view(),
+    ),
+    path("tickets/<int:ticket_id>/", registration_api.TicketDetail.as_view()),
+]

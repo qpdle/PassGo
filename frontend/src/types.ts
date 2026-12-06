@@ -7,6 +7,8 @@ export type EventData = {
   timezone: string;
   status: "draft" | "published" | "cancelled" | "completed";
   capacity: number;
+  registration_state: "open" | "not_open" | "closed" | "full" | "unavailable";
+  available_places: number;
   starts_at: string;
   ends_at: string;
   registration_opens_at: string;

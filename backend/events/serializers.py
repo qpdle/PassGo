@@ -109,6 +109,21 @@ def event_data(obj):
         "cancelled_at",
     ):
         result[field] = iso(getattr(obj, field))
+    now = timezone.now()
+    active = obj.registrations.filter(status="active").count()
+    state = "unavailable"
+    if status == "published":
+        if now < obj.registration_opens_at:
+            state = "not_open"
+        elif now >= obj.registration_closes_at:
+            state = "closed"
+        elif active >= obj.capacity:
+            state = "full"
+        else:
+            state = "open"
+    result.update(
+        registration_state=state, available_places=max(0, obj.capacity - active)
+    )
     return result
 
 
