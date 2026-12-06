@@ -5,6 +5,7 @@ import { AccountMenu, AuthForm, AuthProvider, Protected } from "./auth";
 import { getHealth } from "./api";
 import { EventList, EventPage } from "./pages";
 import { EventEditor } from "./editor";
+import { MyTickets, TicketPage } from "./tickets";
 import { VenuesPage } from "./venues";
 import { ErrorBox } from "./ui";
 const Scanner = React.lazy(() => import("./Scanner"));
@@ -107,10 +108,15 @@ export default function App() {
               path="/my-tickets"
               element={
                 <Protected>
-                  <Placeholder
-                    title="Мои билеты"
-                    text="Регистрация на мероприятия и электронные билеты появятся на следующем этапе."
-                  />
+                  <MyTickets />
+                </Protected>
+              }
+            />
+            <Route
+              path="/tickets/:id"
+              element={
+                <Protected>
+                  <TicketPage />
                 </Protected>
               }
             />

@@ -1,0 +1,5 @@
+services:
+  backend:
+    image: passgo-stand-backend:${PASSGO_ROLLBACK_TAG:?Укажите метку из резервной копии}
+  web:
+    image: passgo-stand-web:${PASSGO_ROLLBACK_TAG:?Укажите метку из резервной копии}

@@ -241,6 +241,10 @@ class EventDetail(APIView):
                     ]
                 }
             )
+        if obj.capacity < obj.registrations.filter(status="active").count():
+            raise ValidationError(
+                {"capacity": ["Лимит не может быть меньше числа активных участников."]}
+            )
         if obj.status != "draft":
             total = sum(obj.event_rooms.values_list("capacity_snapshot", flat=True))
             if obj.capacity > total:
@@ -315,7 +319,15 @@ class EventCancel(APIView):
             raise ApiError(
                 "invalid_transition", "Завершённое мероприятие отменить нельзя."
             )
-        event.status, event.cancelled_at = "cancelled", timezone.now()
+        from .models import Ticket
+        from .registration_api import revoke_tickets
+
+        now = timezone.now()
+        revoke_tickets(Ticket.objects.filter(registration__event=event), now)
+        event.registrations.filter(status="active").update(
+            status="cancelled", cancelled_at=now
+        )
+        event.status, event.cancelled_at = "cancelled", now
         event.save()
         return Response(event_data(event))
 

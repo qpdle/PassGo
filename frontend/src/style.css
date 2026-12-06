@@ -334,3 +334,35 @@ textarea {
     width: 100%;
   }
 }
+
+.registration-box {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+}
+.participation-actions {
+  margin-top: 20px;
+}
+.notice {
+  padding: 16px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.ticket-qr {
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  height: auto;
+  background: white;
+}
+.ticket-token {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+  resize: none;
+  min-height: 80px;
+}
+.break-text {
+  overflow-wrap: anywhere;
+}

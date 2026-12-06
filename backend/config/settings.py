@@ -106,3 +106,17 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 if os.environ.get("DJANGO_BEHIND_PROXY", "false").lower() == "true":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+# Ключи билетов задаются отдельно от ключа Django и сохраняются между запусками.
+import json
+
+try:
+    TICKET_ENCRYPTION_KEYS = json.loads(os.environ.get("TICKET_ENCRYPTION_KEYS", "{}"))
+    if not isinstance(TICKET_ENCRYPTION_KEYS, dict):
+        raise ValueError
+except (ValueError, TypeError):
+    raise ImproperlyConfigured(
+        "TICKET_ENCRYPTION_KEYS должен содержать объект JSON с ключами билетов."
+    )
+TICKET_ACTIVE_KEY = os.environ.get("TICKET_ACTIVE_KEY", "v1")
