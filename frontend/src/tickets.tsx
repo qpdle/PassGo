@@ -149,7 +149,7 @@ export function RegistrationPanel({ event }: { event: EventData }) {
               Открыть билет
             </Link>
           )}
-          {!active && open && (
+          {!active && !reg?.checked_in_at && open && (
             <button
               disabled={action.pending}
               onClick={() =>
@@ -225,6 +225,12 @@ export function MyTickets() {
               {r.event.timezone}
             </p>
             <p>{statuses[r.event.status]}</p>
+            {r.checked_in_at && (
+              <p>
+                Посещение отмечено:{" "}
+                {dateText(r.checked_in_at, r.event.timezone)}
+              </p>
+            )}
             <div className="controls">
               {r.ticket_id && (
                 <Link className="button" to={`/tickets/${r.ticket_id}`}>
@@ -343,6 +349,12 @@ export function TicketPage() {
               {dateText(data.event.ends_at, data.event.timezone)}
             </p>
             <p className="muted">Часовой пояс: {data.event.timezone}</p>
+            {data.checked_in_at && (
+              <p className="success">
+                Посещение отмечено:{" "}
+                {dateText(data.checked_in_at, data.event.timezone)}
+              </p>
+            )}
             {data.locations.map((l, i) => (
               <p key={i}>
                 {l.name_snapshot} · {l.address_snapshot}
@@ -392,9 +404,12 @@ export function TicketPage() {
 
 export function Attendees({ event }: { event: EventData }) {
   const [page, setPage] = useState(1);
-  const query = useApi<Page<Attendee>>(
-    `/events/${event.id}/registrations/?page=${page}`,
-  );
+  const query = useQuery({
+    queryKey: ["api", "attendees", event.id, page],
+    queryFn: () =>
+      api<Page<Attendee>>(`/events/${event.id}/registrations/?page=${page}`),
+    refetchInterval: 15000,
+  });
   return (
     <section className="panel">
       <h2>Участники</h2>
@@ -407,6 +422,11 @@ export function Attendees({ event }: { event: EventData }) {
             <h3>{r.full_name}</h3>
             <p className="break-text">{r.email}</p>
             <p>{participation[r.status]}</p>
+            <p>
+              {r.checked_in_at
+                ? `Посетил: ${dateText(r.checked_in_at, event.timezone)}`
+                : "Посещение пока не отмечено"}
+            </p>
           </article>
         ))}
         <Pager page={page} count={query.data?.count || 0} setPage={setPage} />

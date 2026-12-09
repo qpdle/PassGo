@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { allPages, api, ApiError } from "./api";
 import { Attendees } from "./tickets";
+import { ScanJournal } from "./ScanJournal";
 import { useAuth } from "./auth";
 import { ErrorBox, LoadState, useAction, useApi } from "./ui";
 import {
@@ -33,6 +34,7 @@ export function EventEditor() {
             <ProgramEditor event={event.data} />
             <StaffEditor event={event.data} />
             <Attendees event={event.data} />
+            <ScanJournal key={event.data.id} event={event.data} />
           </>
         ) : (
           <section className="panel">
