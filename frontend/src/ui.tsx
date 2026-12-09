@@ -26,6 +26,7 @@ const fieldNames: Record<string, string> = {
   room_id: "Помещение",
   non_field_errors: "Форма",
   speaker: "Спикер",
+  token: "Код билета",
 };
 export function ErrorBox({ error }: { error: unknown }) {
   if (!error) return null;

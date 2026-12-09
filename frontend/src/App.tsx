@@ -8,7 +8,7 @@ import { EventEditor } from "./editor";
 import { MyTickets, TicketPage } from "./tickets";
 import { VenuesPage } from "./venues";
 import { ErrorBox } from "./ui";
-const Scanner = React.lazy(() => import("./Scanner"));
+const Scanner = React.lazy(() => import("./CheckInPage"));
 const menu = [
   ["/", "Мероприятия"],
   ["/my-tickets", "Мои билеты"],
@@ -123,11 +123,13 @@ export default function App() {
             <Route
               path="/scanner"
               element={
-                <React.Suspense
-                  fallback={<p role="status">Загружаем сканер…</p>}
-                >
-                  <Scanner />
-                </React.Suspense>
+                <Protected>
+                  <React.Suspense
+                    fallback={<p role="status">Загружаем проверку билетов…</p>}
+                  >
+                    <Scanner />
+                  </React.Suspense>
+                </Protected>
               }
             />
             <Route
