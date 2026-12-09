@@ -288,3 +288,76 @@ class Ticket(models.Model):
                 name="ticket_state_fields",
             ),
         ]
+
+
+class CheckIn(models.Model):
+    registration = models.OneToOneField(
+        Registration, on_delete=models.PROTECT, related_name="checkin"
+    )
+    ticket = models.OneToOneField(
+        Ticket, on_delete=models.PROTECT, related_name="checkin"
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="confirmed_checkins",
+    )
+    checked_in_at = models.DateTimeField()
+
+    class Meta:
+        verbose_name = "посещение"
+        verbose_name_plural = "посещения"
+
+
+class ScanAttempt(models.Model):
+    class Result(models.TextChoices):
+        ACCEPTED = "accepted", "Вход подтверждён"
+        ALREADY_CHECKED_IN = "already_checked_in", "Участник уже вошёл"
+        INVALID_TICKET = "invalid_ticket", "Неверный билет"
+        REVOKED_TICKET = "revoked_ticket", "Билет отозван"
+        WRONG_EVENT = "wrong_event", "Другое мероприятие"
+        CHECKIN_NOT_OPEN = "checkin_not_open", "Вход ещё не открыт"
+        EVENT_CANCELLED = "event_cancelled", "Мероприятие отменено"
+        EVENT_COMPLETED = "event_completed", "Мероприятие завершено"
+
+    event = models.ForeignKey(
+        Event, on_delete=models.PROTECT, related_name="scan_attempts"
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="scan_attempts"
+    )
+    ticket = models.ForeignKey(
+        Ticket,
+        on_delete=models.PROTECT,
+        related_name="scan_attempts",
+        null=True,
+        blank=True,
+    )
+    result = models.CharField(max_length=32, choices=Result.choices)
+    attempted_at = models.DateTimeField()
+    request_id = models.UUIDField()
+
+    class Meta:
+        verbose_name = "проверка билета"
+        verbose_name_plural = "проверки билетов"
+        indexes = [
+            models.Index(fields=["event", "attempted_at"], name="scan_event_time_idx"),
+            models.Index(fields=["actor", "attempted_at"], name="scan_actor_time_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    result__in=[
+                        "accepted",
+                        "already_checked_in",
+                        "invalid_ticket",
+                        "revoked_ticket",
+                        "wrong_event",
+                        "checkin_not_open",
+                        "event_cancelled",
+                        "event_completed",
+                    ]
+                ),
+                name="scan_valid_result",
+            )
+        ]

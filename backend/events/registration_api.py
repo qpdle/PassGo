@@ -13,13 +13,14 @@ from .ticket_crypto import new_ticket_data, read_ticket_token
 
 
 def checked_in_at(registration):
-    # В четвёртом спринте CheckIn будет связан через related_name="checkin".
     checkin = getattr(registration, "checkin", None)
     return getattr(checkin, "checked_in_at", None)
 
 
 def registration_query():
-    return Registration.objects.select_related("event", "user").prefetch_related(
+    return Registration.objects.select_related(
+        "event", "user", "checkin"
+    ).prefetch_related(
         Prefetch(
             "tickets",
             queryset=Ticket.objects.order_by("-pk"),
@@ -89,6 +90,11 @@ class EventRegistrations(APIView):
             raise ApiError("event_cancelled", "Мероприятие отменено.")
         if event.status != "published" or timezone.now() >= event.ends_at:
             raise ApiError("registration_closed", "Регистрация на мероприятие закрыта.")
+        if registration and checked_in_at(registration):
+            raise ApiError(
+                "already_checked_in",
+                "После фактического входа повторная регистрация недоступна.",
+            )
         if registration and registration.status == "active":
             return Response(registration_data(registration))
         now = timezone.now()
@@ -96,11 +102,6 @@ class EventRegistrations(APIView):
             raise ApiError("registration_not_open", "Регистрация ещё не открыта.")
         if now >= event.registration_closes_at:
             raise ApiError("registration_closed", "Регистрация на мероприятие закрыта.")
-        if registration and checked_in_at(registration):
-            raise ApiError(
-                "already_checked_in",
-                "После фактического входа повторная регистрация недоступна.",
-            )
         if event.registrations.filter(status="active").count() >= event.capacity:
             raise ApiError("event_full", "Свободных мест больше нет.")
         ticket_fields = new_ticket_data()
@@ -171,7 +172,9 @@ class RegistrationCancel(APIView):
 class TicketDetail(APIView):
     def get(self, request, ticket_id):
         ticket = get_object_or_404(
-            Ticket.objects.select_related("registration__event"),
+            Ticket.objects.select_related(
+                "registration__event", "registration__checkin"
+            ),
             pk=ticket_id,
             registration__user=request.user,
         )
