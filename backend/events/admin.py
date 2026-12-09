@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Event, Room, Venue
+from .models import CheckIn, Event, Room, ScanAttempt, Venue
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
@@ -29,3 +29,14 @@ class VenueAdmin(ReadOnlyAdmin):
 @admin.register(Room)
 class RoomAdmin(ReadOnlyAdmin):
     list_display = ("name", "venue", "capacity")
+
+
+@admin.register(CheckIn)
+class CheckInAdmin(ReadOnlyAdmin):
+    list_display = ("id", "registration", "actor", "checked_in_at")
+
+
+@admin.register(ScanAttempt)
+class ScanAttemptAdmin(ReadOnlyAdmin):
+    list_display = ("id", "event", "actor", "result", "attempted_at")
+    list_filter = ("result",)

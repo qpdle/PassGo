@@ -120,3 +120,8 @@ except (ValueError, TypeError):
         "TICKET_ENCRYPTION_KEYS должен содержать объект JSON с ключами билетов."
     )
 TICKET_ACTIVE_KEY = os.environ.get("TICKET_ACTIVE_KEY", "v1")
+
+
+CHECKIN_RATE_LIMIT = int(os.environ.get("CHECKIN_RATE_LIMIT", "120"))
+if CHECKIN_RATE_LIMIT < 1:
+    raise ImproperlyConfigured("CHECKIN_RATE_LIMIT должен быть положительным числом.")

@@ -44,3 +44,14 @@ urlpatterns += [
     ),
     path("tickets/<int:ticket_id>/", registration_api.TicketDetail.as_view()),
 ]
+
+
+from . import checkin_api
+
+urlpatterns += [
+    path("me/check-in-events/", checkin_api.MyCheckInEvents.as_view()),
+    path("events/<int:event_id>/check-ins/", checkin_api.ConfirmCheckIn.as_view()),
+    path(
+        "events/<int:event_id>/scan-attempts/", checkin_api.EventScanAttempts.as_view()
+    ),
+]
